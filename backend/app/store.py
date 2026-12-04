@@ -37,11 +37,28 @@ class Store:
             records = self.read(db, module)
             token = self.active.set((db, module, records))
             try:
-                yield
+                yield records
                 db.execute(
                     "UPDATE modules SET records=? WHERE name=?",
                     (json.dumps(records, ensure_ascii=False), module),
                 )
+            finally:
+                self.active.reset(token)
+
+    @contextmanager
+    def edit_many(self, *modules):
+        """单个写事务内同时改写多个模块的 JSON 记录块（撤回流转跨模块一致性）。"""
+        with closing(self.connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            records_by_module = {module: self.read(db, module) for module in modules}
+            token = self.active.set(("multi", db, records_by_module))
+            try:
+                yield records_by_module
+                for module, records in records_by_module.items():
+                    db.execute(
+                        "UPDATE modules SET records=? WHERE name=?",
+                        (json.dumps(records, ensure_ascii=False), module),
+                    )
             finally:
                 self.active.reset(token)
 
@@ -58,6 +75,11 @@ class Store:
     def rows(self, module):
         active = self.active.get()
         if active:
+            if isinstance(active, tuple) and active[0] == "multi":
+                _, db, records_by_module = active
+                if module in records_by_module:
+                    return records_by_module[module]
+                return self.read(db, module)
             db, current, records = active
             return records if module == current else self.read(db, module)
         with closing(self.connect()) as db:

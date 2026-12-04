@@ -4576,3 +4576,10 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
     }
   ]
 }
+
+# FEAT-1740 比例错图撤回流转场景：向既有模块追加锚点行，并注册两个新领域模块。
+from app.scenario_feat1740 import SCENARIO_APPEND, SCENARIO_MODULES  # noqa: E402
+
+for _module, _scenario_rows in SCENARIO_APPEND.items():
+    SEED_ROWS.setdefault(_module, []).extend(_scenario_rows)
+SEED_ROWS.update(SCENARIO_MODULES)

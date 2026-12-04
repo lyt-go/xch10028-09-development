@@ -20,6 +20,8 @@ from app.services.field_report import FieldReportService
 from app.services.academic_paper import AcademicPaperService
 from app.services.cooperation_team import CooperationTeamService
 from app.services.public_outreach import PublicOutreachService
+from app.services.editorial_review import EditorialReviewService
+from app.services.drawing_withdrawal import DrawingWithdrawalService
 
 SERVICES: dict[str, BaseModuleService] = {
     "site_register": SiteRegisterService(),
@@ -40,6 +42,8 @@ SERVICES: dict[str, BaseModuleService] = {
     "academic_paper": AcademicPaperService(),
     "cooperation_team": CooperationTeamService(),
     "public_outreach": PublicOutreachService(),
+    "editorial_review": EditorialReviewService(),
+    "drawing_withdrawal": DrawingWithdrawalService(),
 }
 
 
